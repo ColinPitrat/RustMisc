@@ -11,33 +11,21 @@ struct Day4Opts {
 }
 
 fn instructions(input: &str) -> Result<usize, Box<dyn Error>> {
-    let mut length = 0;
-    loop {
-        length += 1;
+    'outer: for length in 1.. {
         let mut instr = (0..length).map(|_| '?').collect::<Vec<_>>();
-        let mut i = 0;
-        let mut works = true;
-        for c in input.chars() {
-            match (instr[i], c) {
+        for (i, c) in input.chars().enumerate() {
+            let idx = i % instr.len();
+            match (instr[idx], c) {
                 ('?', '?') => {},
-                ('?', letter) => instr[i] = letter,
+                ('?', letter) => instr[idx] = letter,
                 (_, '?') => {},
                 (l1, l2) if l1 == l2 => {},
-                _ => {
-                    works = false;
-                    break;
-                },
-            }
-            i += 1;
-            if i == instr.len() {
-                i = 0;
+                _ => continue 'outer ,
             }
         }
-        if works {
-            break;
-        }
+        return Ok(length);
     }
-    Ok(length)
+    Err("Unreachable".into())
 }
 
 fn part1(input: &str) -> Result<usize, Box<dyn Error>> {
